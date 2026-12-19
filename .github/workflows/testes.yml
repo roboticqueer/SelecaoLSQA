@@ -1,0 +1,53 @@
+name: Testes de cadastro e busca
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      criar_conta:
+        description: Criar uma conta de teste com endereço ainda não usado
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Testar obrigatoriedade em quatro larguras
+        run: npm test
+      - name: Validar autenticação e busca em origem confiável
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          CYPRESS_USER_EMAIL: ${{ secrets.CYPRESS_USER_EMAIL }}
+          CYPRESS_USER_PASSWORD: ${{ secrets.CYPRESS_USER_PASSWORD }}
+        run: |
+          if [ -n "$CYPRESS_USER_EMAIL" ] && [ -n "$CYPRESS_USER_PASSWORD" ]; then
+            npm run login
+          else
+            echo "::warning::Sessão não executada. Configure os dois Secrets de paciente."
+          fi
+      - name: Enviar cadastro único autorizado
+        if: github.event_name == 'workflow_dispatch' && inputs.criar_conta && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          CYPRESS_NEW_EMAIL: ${{ secrets.CYPRESS_NEW_EMAIL }}
+          CYPRESS_NEW_PASSWORD: ${{ secrets.CYPRESS_NEW_PASSWORD }}
+        run: npm run cadastro
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: relatorios/*.xml
+          if-no-files-found: warn
+          retention-days: 7

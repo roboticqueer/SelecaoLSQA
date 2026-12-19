@@ -1,0 +1,14 @@
+node_modules/
+cypress.env.json
+.env*
+*.local
+relatorios/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+*.log
+*.har
+*.html
+*.webp
+*.png
+*.zip
