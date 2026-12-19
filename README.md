@@ -72,7 +72,7 @@ O fluxo foi configurado para armazenar os relatórios XML do JUnit em Actions �
 
 ## Validação realizada
 
-Foram verificados 39 cenários manuais e 7 exemplos automatizados quanto à sintaxe Gherkin. As três especificações do Cypress foram compiladas. A execução no Cypress e no GitHub Actions ainda precisa ser confirmada.
+Foi realizada a execução dos testes automatizados com Cypress, Cucumber e GitHub Actions. Na segunda tentativa, foram aprovados os seis cenários executados, sem falhas, em um tempo total de 58 segundos. Foram validados os campos obrigatórios em quatro resoluções, a autenticação, a recuperação de sessão e a listagem de profissionais. O cenário automatizado de criação de uma nova conta permaneceu sem execução. Os relatórios foram gerados no formato JUnit XML.
 
 Foi realizado um reteste independente do cadastro vazio com Playwright e Chromium nas larguras de 350, 390, 450 e 1366 px. O envio foi bloqueado em todas. Na janela de 350 px, o documento ocupou 375 px. As capturas foram reunidas na seção de reteste do Notion.
 
